@@ -27,9 +27,10 @@ class BaseModuleService:
         rows = list(store.rows(self.MODULE))
         for field, expected in (filters or {}).items():
             if field in self.LIST_FIELDS:
+                expected_text = str(expected)
                 rows = [
                     row for row in rows
-                    if expected.casefold() in str(row.get(field, "")).casefold()
+                    if expected_text.casefold() in str(row.get(field, "")).casefold()
                 ]
         if keyword and self.LIST_FIELDS:
             field = self.LIST_FIELDS[0]

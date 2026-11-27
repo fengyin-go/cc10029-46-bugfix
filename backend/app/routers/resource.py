@@ -96,3 +96,33 @@ def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResu
     service = require_service(module)
     entry, message = service.run_action(entry_id, payload.action.strip())
     return ActionResult(ok=entry is not None, message=message, entry=entry)
+
+
+# 集体备课漏发评议的补办入口：除通用 actions 外，再给一组语义化路径别名。
+def _repair_lesson_prep(entry_id: int) -> ActionResult:
+    from app.services.lesson_prep import LessonPrepService
+    entry, message = LessonPrepService().repair_review(entry_id)
+    return ActionResult(ok=entry is not None, message=message, entry=entry)
+
+
+@router.post("/lesson_prep/{entry_id}/repair", response_model=ActionResult)
+def repair_lesson_prep(entry_id: int) -> ActionResult:
+    return _repair_lesson_prep(entry_id)
+
+
+@router.post("/lesson_prep/{entry_id}/reissue", response_model=ActionResult)
+def reissue_lesson_prep(entry_id: int) -> ActionResult:
+    return _repair_lesson_prep(entry_id)
+
+
+@router.post("/lesson_prep/{entry_id}/reissue-review", response_model=ActionResult)
+def reissue_lesson_prep_review(entry_id: int) -> ActionResult:
+    return _repair_lesson_prep(entry_id)
+
+
+@router.get("/lesson_prep/{entry_id}/repair", response_model=ActionResult)
+def repair_lesson_prep_status(entry_id: int) -> ActionResult:
+    from app.services.lesson_prep import LessonPrepService
+    status = LessonPrepService().repair_status(entry_id)
+    return ActionResult(ok=status.get("prep_status") is not None,
+                        message="补办核对状态", entry=status)
